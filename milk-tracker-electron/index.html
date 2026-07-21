@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Milk Tracker</title>
+<style>
+  html, body { margin:0; padding:0; background:#f3f5f8; }
+  body { padding: 20px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div style="max-width: 900px; margin: 0 auto; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; color: #2c3e50;">
+
+<style>
+  .mt-card { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .mt-input { border: 1px solid #d8dfe6; border-radius: 8px; padding: 8px 10px; font-size: 14px; width: 100%; box-sizing: border-box; }
+  .mt-btn { border: none; border-radius: 8px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .mt-btn:active { transform: scale(0.97); }
+  table.mt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.mt-table th { text-align: left; padding: 8px 6px; color: #7a8794; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 1px solid #e8ecf0; }
+  table.mt-table td { padding: 8px 6px; border-bottom: 1px solid #f1f4f6; vertical-align: middle; }
+  .mt-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .mt-page { display: none; }
+  .mt-page.active { display: block; }
+  .mt-navbtn { display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; cursor:pointer; padding:6px 8px; color:#7d8aa0; font-size:11px; font-family:inherit; }
+  .mt-navbtn.active { color:#4a9eff; }
+  .mt-navbtn .ico { font-size:18px; line-height:1; }
+  .mt-editin { border: 1px solid #d8dfe6; border-radius: 6px; padding: 4px 6px; font-size: 13px; width: 100%; box-sizing: border-box; }
+</style>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen" style="display:none;">
+  <div style="max-width: 360px; margin: 60px auto; text-align:center;">
+    <div style="font-size: 40px; margin-bottom: 6px;">🔒</div>
+    <div id="lockTitle" style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">Milk Tracker locked</div>
+    <div id="lockSub" style="font-size: 13px; color:#7a8794; margin-bottom: 18px;">Password enter karein</div>
+    <input id="lockPass" type="password" class="mt-input" placeholder="Password" style="text-align:center; margin-bottom: 8px;" />
+    <input id="lockPass2" type="password" class="mt-input" placeholder="Confirm password" style="text-align:center; margin-bottom: 8px; display:none;" />
+    <button class="mt-btn" style="background:#2c4a6e; color:#fff; width:100%;" onclick="handleLockSubmit()" id="lockBtn">Unlock</button>
+    <div id="lockMsg" style="font-size: 13px; color:#b23a2f; margin-top: 10px;"></div>
+  </div>
+</div>
+
+<!-- APP ROOT -->
+<div id="appRoot" style="display:none; padding-bottom: 70px;">
+
+<div style="background: linear-gradient(135deg, #2c4a6e, #3a5f8a); border-radius: 16px; padding: 24px 28px; color: #fff; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+  <div>
+    <div id="dairyNameDisplay" style="font-size: 22px; font-weight: 700;">🥛 Milk Tracker</div>
+    <div id="dairySubDisplay" style="font-size: 13px; opacity: 0.85; margin-top: 2px;">Roz ka doodh, hisaab kitaab</div>
+  </div>
+  <div style="text-align: right;">
+    <div style="font-size: 12px; opacity: 0.8;">Rate per liter</div>
+    <div style="display:flex; align-items:center; gap:4px; margin-top:4px;">
+      <span>Rs</span>
+      <input id="rate" class="mt-input" type="number" style="width:70px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:#fff; text-align:center;" value="180" />
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="mt-page active">
+  <div id="summary" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;"></div>
+
+  <div class="mt-card" style="margin-bottom: 16px;">
+    <div style="font-weight: 700; margin-bottom: 12px; font-size: 15px;">Add entry</div>
+    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr 0.8fr 1fr 0.6fr; gap: 10px; align-items: end;">
+      <div>
+        <label style="font-size:12px; color:#7a8794; display:block; margin-bottom:4px;">Date</label>
+        <input id="newDate" class="mt-input" type="date" />
+      </div>
+      <div>
+        <label style="font-size:12px; color:#7a8794; display:block; margin-bottom:4px;">Liters</label>
+        <input id="newLiters" class="mt-input" type="number" step="0.5" value="3" />
+      </div>
+      <div>
+        <label style="font-size:12px; color:#7a8794; display:block; margin-bottom:4px;">Paid (Rs)</label>
+        <input id="newPaid" class="mt-input" type="number" value="0" />
+      </div>
+      <div>
+        <label style="font-size:12px; color:#7a8794; display:block; margin-bottom:4px;">Spoiled?</label>
+        <select id="newSpoiled" class="mt-input">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <button class="mt-btn" style="background:#2c4a6e; color:#fff;" onclick="addEntry()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="mt-card">
+    <div style="font-weight: 700; margin-bottom: 12px; font-size: 15px;">Recent entries</div>
+    <div style="overflow-x:auto;">
+      <table class="mt-table">
+        <thead><tr><th>Date</th><th>Liters</th><th>Amount</th><th>Paid</th><th>Status</th></tr></thead>
+        <tbody id="recentBody"></tbody>
+      </table>
+    </div>
+    <div id="recentEmpty" style="display:none; text-align:center; padding: 20px 0; color:#9aa5b1; font-size: 14px;">No entries yet — add your first day above.</div>
+  </div>
+</div>
+
+<!-- LEDGER -->
+<div id="page-ledger" class="mt-page">
+  <div class="mt-card">
+    <div style="font-weight: 700; margin-bottom: 12px; font-size: 15px;">Full ledger</div>
+    <div style="overflow-x:auto;">
+      <table class="mt-table">
+        <thead><tr><th>Date</th><th>Liters</th><th>Amount</th><th>Paid</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+        <tbody id="entriesBody"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" style="display:none; text-align:center; padding: 30px 0; color:#9aa5b1; font-size: 14px;">No entries yet.</div>
+  </div>
+</div>
+
+<!-- PAYMENTS -->
+<div id="page-payments" class="mt-page">
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;" id="paySummary"></div>
+  <div class="mt-card">
+    <div style="font-weight: 700; margin-bottom: 12px; font-size: 15px;">Payment history</div>
+    <div style="overflow-x:auto;">
+      <table class="mt-table">
+        <thead><tr><th>Date</th><th>Amount due</th><th>Paid</th><th>Remaining</th></tr></thead>
+        <tbody id="paymentsBody"></tbody>
+      </table>
+    </div>
+    <div id="paymentsEmpty" style="display:none; text-align:center; padding: 20px 0; color:#9aa5b1; font-size: 14px;">No payments recorded yet.</div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="page-summary" class="mt-page">
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;" id="summary2"></div>
+  <div class="mt-card">
+    <div style="font-weight: 700; margin-bottom: 14px; font-size: 15px;">Monthly breakdown</div>
+    <div style="overflow-x:auto;">
+      <table class="mt-table">
+        <thead><tr><th>Month</th><th>Liters</th><th>Amount</th><th>Paid</th><th>Balance</th></tr></thead>
+        <tbody id="monthlyBody"></tbody>
+      </table>
+    </div>
+    <div id="monthlyEmpty" style="display:none; text-align:center; padding: 20px 0; color:#9aa5b1; font-size: 14px;">No data yet.</div>
+  </div>
+</div>
+
+<!-- DAIRY -->
+<div id="page-dairy" class="mt-page">
+  <div class="mt-card">
+    <div style="font-weight: 700; margin-bottom: 6px; font-size: 15px;">Dairy details</div>
+    <div style="font-size: 13px; color:#7a8794; margin-bottom: 16px;">Ye naam aur number header mein dikhega.</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+      <div>
+        <label style="font-size:12px; color:#7a8794; display:block; margin-bottom:4px;">Dairy / Doodh wale ka naam</label>
+        <input id="dairyName" class="mt-input" type="text" placeholder="e.g. Al-Madina Dairy" />
+      </div>
+      <div>
+        <label style="font-size:12px; color:#7a8794; display:block; margin-bottom:4px;">Phone number</label>
+        <input id="dairyPhone" class="mt-input" type="text" placeholder="e.g. 0300-1234567" />
+      </div>
+    </div>
+    <button class="mt-btn" style="background:#2c4a6e; color:#fff;" onclick="saveDairyInfo()">Save details</button>
+    <div id="dairyMsg" style="font-size: 13px; color:#3d7a2e; margin-top: 10px;"></div>
+  </div>
+</div>
+
+<!-- BACKUP -->
+<div id="page-backup" class="mt-page">
+  <div class="mt-card" style="margin-bottom: 16px;">
+    <div style="font-weight: 700; margin-bottom: 6px; font-size: 15px;">Export backup</div>
+    <div style="font-size: 13px; color:#7a8794; margin-bottom: 14px;">Apna data JSON file mein save karein taake kabhi bhi restore kar sakein.</div>
+    <button class="mt-btn" style="background:#2c4a6e; color:#fff;" onclick="exportBackup()">Download backup</button>
+  </div>
+  <div class="mt-card" style="margin-bottom: 16px;">
+    <div style="font-weight: 700; margin-bottom: 6px; font-size: 15px;">Restore backup</div>
+    <div style="font-size: 13px; color:#7a8794; margin-bottom: 14px;">Pehle se save ki hui backup file yahan upload karein. Ye current data ko replace kar degi.</div>
+    <input id="restoreFile" type="file" accept="application/json" class="mt-input" style="margin-bottom: 12px;" />
+    <button class="mt-btn" style="background:#f1f4f6; color:#2c4a6e;" onclick="restoreBackup()">Restore</button>
+    <div id="restoreMsg" style="font-size: 13px; margin-top: 10px;"></div>
+  </div>
+  <div class="mt-card">
+    <div style="font-weight: 700; margin-bottom: 6px; font-size: 15px;">Change password</div>
+    <div style="font-size: 13px; color:#7a8794; margin-bottom: 14px;">App ka password badalne ke liye current aur naya password enter karein.</div>
+    <div style="display:grid; gap: 10px; max-width: 340px;">
+      <input id="curPass" class="mt-input" type="password" placeholder="Current password" />
+      <input id="newPass1" class="mt-input" type="password" placeholder="New password" />
+      <input id="newPass2" class="mt-input" type="password" placeholder="Confirm new password" />
+    </div>
+    <button class="mt-btn" style="background:#2c4a6e; color:#fff; margin-top: 12px;" onclick="changePassword()">Update password</button>
+    <div id="passMsg" style="font-size: 13px; margin-top: 10px;"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div style="position: sticky; bottom: 0; left: 0; right: 0; background: #1f2a3d; border-radius: 14px; display: flex; justify-content: space-around; padding: 10px 2px; margin-top: 18px;">
+  <button class="mt-navbtn active" data-page="dashboard" onclick="switchPage('dashboard')"><span class="ico">🏠</span>Dashboard</button>
+  <button class="mt-navbtn" data-page="ledger" onclick="switchPage('ledger')"><span class="ico">📋</span>Ledger</button>
+  <button class="mt-navbtn" data-page="payments" onclick="switchPage('payments')"><span class="ico">💳</span>Payments</button>
+  <button class="mt-navbtn" data-page="summary" onclick="switchPage('summary')"><span class="ico">📊</span>Summary</button>
+  <button class="mt-navbtn" data-page="dairy" onclick="switchPage('dairy')"><span class="ico">🐄</span>Dairy</button>
+  <button class="mt-navbtn" data-page="backup" onclick="switchPage('backup')"><span class="ico">⚙️</span>Backup</button>
+</div>
+
+</div>
+</div>
+
+<script>
+let entries = [];
+let rate = 180;
+let dairyInfo = { name: '', phone: '' };
+let editingId = null;
+let storedPassword = null;
+let authenticated = false;
+
+const STORAGE_KEY = 'milk-entries';
+const RATE_KEY = 'milk-rate';
+const DAIRY_KEY = 'milk-dairy-info';
+const PASS_KEY = 'milk-password';
+
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+function switchPage(name) {
+  document.querySelectorAll('.mt-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.mt-navbtn').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+}
+
+function storageGet(key) {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? null : { key, value: v };
+  } catch(e) { return null; }
+}
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return { key, value };
+  } catch(e) { return null; }
+}
+
+async function initApp() {
+  document.getElementById('lockScreen').style.display = 'block';
+
+  const r = storageGet(PASS_KEY);
+  if (r) storedPassword = r.value;
+
+  if (!storedPassword) {
+    document.getElementById('lockTitle').textContent = 'Set a password';
+    document.getElementById('lockSub').textContent = 'Apni app ke liye ek password banayein';
+    document.getElementById('lockPass').placeholder = 'New password';
+    document.getElementById('lockPass2').style.display = 'block';
+    document.getElementById('lockBtn').textContent = 'Set password';
+  } else {
+    document.getElementById('lockTitle').textContent = 'Milk Tracker locked';
+    document.getElementById('lockSub').textContent = 'Password enter karein';
+  }
+}
+
+async function handleLockSubmit() {
+  const pass = document.getElementById('lockPass').value;
+  const msg = document.getElementById('lockMsg');
+  if (!storedPassword) {
+    const pass2 = document.getElementById('lockPass2').value;
+    if (!pass || pass.length < 4) { msg.textContent = 'Password kam se kam 4 characters ka ho.'; return; }
+    if (pass !== pass2) { msg.textContent = 'Dono password match nahi karte.'; return; }
+    let result;
+    result = storageSet(PASS_KEY, pass);
+    if (!result) { msg.style.color = '#b23a2f'; msg.textContent = 'Password save nahi ho saka. Browser storage block ho sakta hai (private/incognito mode check karein).'; return; }
+    storedPassword = pass;
+    msg.style.color = '#3d7a2e';
+    msg.textContent = 'Password set ho gaya.';
+    unlockApp();
+  } else {
+    if (pass === storedPassword) {
+      unlockApp();
+    } else {
+      msg.style.color = '#b23a2f';
+      msg.textContent = 'Ghalat password.';
+    }
+  }
+}
+
+function unlockApp() {
+  authenticated = true;
+  document.getElementById('lockScreen').style.display = 'none';
+  document.getElementById('appRoot').style.display = 'block';
+  loadData();
+}
+
+async function changePassword() {
+  const cur = document.getElementById('curPass').value;
+  const p1 = document.getElementById('newPass1').value;
+  const p2 = document.getElementById('newPass2').value;
+  const msg = document.getElementById('passMsg');
+  if (cur !== storedPassword) { msg.style.color = '#b23a2f'; msg.textContent = 'Current password ghalat hai.'; return; }
+  if (!p1 || p1.length < 4) { msg.style.color = '#b23a2f'; msg.textContent = 'Naya password kam se kam 4 characters ka ho.'; return; }
+  if (p1 !== p2) { msg.style.color = '#b23a2f'; msg.textContent = 'Naye password match nahi karte.'; return; }
+  let result;
+  result = storageSet(PASS_KEY, p1);
+  if (!result) { msg.style.color = '#b23a2f'; msg.textContent = 'Update fail hua. Browser storage block ho sakta hai (private/incognito mode check karein).'; return; }
+  storedPassword = p1;
+  msg.style.color = '#3d7a2e';
+  msg.textContent = 'Password update ho gaya.';
+  document.getElementById('curPass').value = '';
+  document.getElementById('newPass1').value = '';
+  document.getElementById('newPass2').value = '';
+}
+
+async function loadData() {
+  const rRate = storageGet(RATE_KEY);
+  if (rRate) { rate = parseFloat(rRate.value); document.getElementById('rate').value = rate; }
+
+  const rEntries = storageGet(STORAGE_KEY);
+  if (rEntries) { try { entries = JSON.parse(rEntries.value); } catch(e) { entries = []; } }
+
+  const rDairy = storageGet(DAIRY_KEY);
+  if (rDairy) { try { dairyInfo = JSON.parse(rDairy.value); } catch(e) { dairyInfo = { name: '', phone: '' }; } }
+
+  document.getElementById('dairyName').value = dairyInfo.name || '';
+  document.getElementById('dairyPhone').value = dairyInfo.phone || '';
+  updateDairyDisplay();
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('newDate').value = today;
+  render();
+}
+
+function updateDairyDisplay() {
+  document.getElementById('dairyNameDisplay').textContent = dairyInfo.name ? ('🥛 ' + dairyInfo.name) : '🥛 Milk Tracker';
+  document.getElementById('dairySubDisplay').textContent = dairyInfo.phone ? dairyInfo.phone : 'Roz ka doodh, hisaab kitaab';
+}
+
+async function saveDairyInfo() {
+  dairyInfo = {
+    name: document.getElementById('dairyName').value.trim(),
+    phone: document.getElementById('dairyPhone').value.trim()
+  };
+  try { storageSet(DAIRY_KEY, JSON.stringify(dairyInfo)); } catch(e) {}
+  updateDairyDisplay();
+  const msg = document.getElementById('dairyMsg');
+  msg.textContent = 'Details save ho gayi.';
+  setTimeout(() => msg.textContent = '', 2000);
+}
+
+async function saveEntries() {
+  try { storageSet(STORAGE_KEY, JSON.stringify(entries)); }
+  catch(e) { console.error('save failed', e); }
+}
+
+async function saveRate() {
+  rate = parseFloat(document.getElementById('rate').value) || 0;
+  try { storageSet(RATE_KEY, String(rate)); } catch(e) {}
+  render();
+}
+document.getElementById('rate').addEventListener('change', saveRate);
+
+function addEntry() {
+  const date = document.getElementById('newDate').value;
+  const liters = parseFloat(document.getElementById('newLiters').value) || 0;
+  const paid = parseFloat(document.getElementById('newPaid').value) || 0;
+  const spoiled = document.getElementById('newSpoiled').value === '1';
+  if (!date || liters <= 0) return;
+  entries.push({ id: Date.now(), date, liters, paid, spoiled });
+  entries.sort((a,b) => a.date.localeCompare(b.date));
+  document.getElementById('newPaid').value = 0;
+  document.getElementById('newSpoiled').value = '0';
+  saveEntries();
+  render();
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  saveEntries();
+  render();
+}
+
+function startEdit(id) {
+  editingId = id;
+  render();
+}
+
+function cancelEdit() {
+  editingId = null;
+  render();
+}
+
+function saveEdit(id) {
+  const row = document.getElementById('edit-row-' + id);
+  const date = row.querySelector('.edit-date').value;
+  const liters = parseFloat(row.querySelector('.edit-liters').value) || 0;
+  const paid = parseFloat(row.querySelector('.edit-paid').value) || 0;
+  const spoiled = row.querySelector('.edit-spoiled').value === '1';
+  if (!date || liters <= 0) return;
+  const idx = entries.findIndex(e => e.id === id);
+  if (idx !== -1) entries[idx] = { id, date, liters, paid, spoiled };
+  entries.sort((a,b) => a.date.localeCompare(b.date));
+  editingId = null;
+  saveEntries();
+  render();
+}
+
+function statusPill(e, amount) {
+  if (e.spoiled) return '<span class="mt-pill" style="background:#fde3e1; color:#b23a2f;">Spoiled</span>';
+  if (e.paid >= amount) return '<span class="mt-pill" style="background:#e0f0da; color:#3d7a2e;">Paid</span>';
+  if (e.paid > 0) return '<span class="mt-pill" style="background:#fdf1d6; color:#a3760b;">Partial</span>';
+  return '<span class="mt-pill" style="background:#f1f4f6; color:#7a8794;">Unpaid</span>';
+}
+
+function exportBackup() {
+  const data = { rate, entries, dairyInfo };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'milk-tracker-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restoreBackup() {
+  const fileInput = document.getElementById('restoreFile');
+  const msg = document.getElementById('restoreMsg');
+  const file = fileInput.files[0];
+  if (!file) { msg.style.color = '#b23a2f'; msg.textContent = 'Pehle koi file select karein.'; return; }
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.entries)) throw new Error('invalid');
+      entries = data.entries;
+      rate = data.rate || rate;
+      dairyInfo = data.dairyInfo || dairyInfo;
+      document.getElementById('rate').value = rate;
+      document.getElementById('dairyName').value = dairyInfo.name || '';
+      document.getElementById('dairyPhone').value = dairyInfo.phone || '';
+      await saveEntries();
+      storageSet(RATE_KEY, String(rate));
+      storageSet(DAIRY_KEY, JSON.stringify(dairyInfo));
+      updateDairyDisplay();
+      msg.style.color = '#3d7a2e';
+      msg.textContent = 'Backup restore ho gayi.';
+      render();
+    } catch(e) {
+      msg.style.color = '#b23a2f';
+      msg.textContent = 'Ye file valid backup nahi hai.';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function render() {
+  const totalAmount = entries.filter(e => !e.spoiled).reduce((s,e) => s + e.liters * rate, 0);
+  const totalPaid = entries.reduce((s,e) => s + e.paid, 0);
+  const balance = totalAmount - totalPaid;
+  const spoiledLiters = entries.filter(e => e.spoiled).reduce((s,e) => s + e.liters, 0);
+  const spoiledPrice = spoiledLiters * rate;
+  const totalLiters = entries.reduce((s,e) => s + e.liters, 0);
+
+  const cards = [
+    { label: 'Total amount', value: 'Rs ' + fmt(totalAmount), bg: '#fdf1d6', color: '#8a5a06' },
+    { label: 'Total paid', value: 'Rs ' + fmt(totalPaid), bg: '#e0f0da', color: '#3d7a2e' },
+    { label: 'Balance due', value: 'Rs ' + fmt(balance), bg: balance > 0 ? '#fde3e1' : '#e0f0da', color: balance > 0 ? '#b23a2f' : '#3d7a2e' },
+    { label: 'Spoiled milk', value: spoiledLiters + ' L · Rs ' + fmt(spoiledPrice), bg: '#e6eef7', color: '#2c4a6e' },
+  ];
+  document.getElementById('summary').innerHTML = cards.map(c => `
+    <div style="background:${c.bg}; border-radius: 12px; padding: 14px 16px;">
+      <div style="font-size: 12px; color:${c.color}; opacity:0.85; font-weight:600; text-transform:uppercase; letter-spacing:0.03em;">${c.label}</div>
+      <div style="font-size: 20px; font-weight: 700; color:${c.color}; margin-top: 4px;">${c.value}</div>
+    </div>`).join('');
+
+  const recent = [...entries].slice(-5).reverse();
+  document.getElementById('recentBody').innerHTML = recent.map(e => {
+    const amount = e.spoiled ? 0 : e.liters * rate;
+    return `<tr><td>${e.date}</td><td>${e.liters} L</td><td>Rs ${fmt(amount)}</td><td>Rs ${fmt(e.paid)}</td><td>${statusPill(e, amount)}</td></tr>`;
+  }).join('');
+  document.getElementById('recentEmpty').style.display = entries.length === 0 ? 'block' : 'none';
+
+  document.getElementById('entriesBody').innerHTML = entries.map(e => {
+    const amount = e.spoiled ? 0 : e.liters * rate;
+    if (editingId === e.id) {
+      return `<tr id="edit-row-${e.id}">
+        <td><input class="mt-editin edit-date" type="date" value="${e.date}" /></td>
+        <td><input class="mt-editin edit-liters" type="number" step="0.5" value="${e.liters}" style="width:70px;" /></td>
+        <td>Rs ${fmt(amount)}</td>
+        <td><input class="mt-editin edit-paid" type="number" value="${e.paid}" style="width:70px;" /></td>
+        <td><select class="mt-editin edit-spoiled"><option value="0" ${!e.spoiled?'selected':''}>No</option><option value="1" ${e.spoiled?'selected':''}>Yes</option></select></td>
+        <td style="text-align:right; white-space:nowrap;">
+          <button class="mt-btn" style="background:#2c4a6e; color:#fff; padding:4px 10px; font-size:12px;" onclick="saveEdit(${e.id})">Save</button>
+          <button class="mt-btn" style="background:#f1f4f6; padding:4px 10px; font-size:12px;" onclick="cancelEdit()">Cancel</button>
+        </td>
+      </tr>`;
+    }
+    return `<tr>
+      <td>${e.date}</td><td>${e.liters} L</td><td>Rs ${fmt(amount)}</td><td>Rs ${fmt(e.paid)}</td><td>${statusPill(e, amount)}</td>
+      <td style="text-align:right; white-space:nowrap;">
+        <button class="mt-btn" style="background:#f1f4f6; padding:4px 10px; font-size:12px;" onclick="startEdit(${e.id})">Edit</button>
+        <button class="mt-btn" style="background:#fde3e1; color:#b23a2f; padding:4px 10px; font-size:12px;" onclick="deleteEntry(${e.id})">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('emptyState').style.display = entries.length === 0 ? 'block' : 'none';
+
+  const payCards = [
+    { label: 'Total paid', value: 'Rs ' + fmt(totalPaid), bg: '#e0f0da', color: '#3d7a2e' },
+    { label: 'Balance due', value: 'Rs ' + fmt(balance), bg: balance > 0 ? '#fde3e1' : '#e0f0da', color: balance > 0 ? '#b23a2f' : '#3d7a2e' },
+    { label: 'Entries with dues', value: entries.filter(e => !e.spoiled && e.paid < e.liters*rate).length, bg: '#fdf1d6', color: '#8a5a06' },
+  ];
+  document.getElementById('paySummary').innerHTML = payCards.map(c => `
+    <div style="background:${c.bg}; border-radius: 12px; padding: 14px 16px;">
+      <div style="font-size: 12px; color:${c.color}; opacity:0.85; font-weight:600; text-transform:uppercase; letter-spacing:0.03em;">${c.label}</div>
+      <div style="font-size: 20px; font-weight: 700; color:${c.color}; margin-top: 4px;">${c.value}</div>
+    </div>`).join('');
+  const paidEntries = entries.filter(e => e.paid > 0);
+  document.getElementById('paymentsBody').innerHTML = paidEntries.map(e => {
+    const amount = e.spoiled ? 0 : e.liters * rate;
+    const remaining = Math.max(amount - e.paid, 0);
+    return `<tr><td>${e.date}</td><td>Rs ${fmt(amount)}</td><td>Rs ${fmt(e.paid)}</td><td>Rs ${fmt(remaining)}</td></tr>`;
+  }).join('');
+  document.getElementById('paymentsEmpty').style.display = paidEntries.length === 0 ? 'block' : 'none';
+
+  const summary2 = [
+    { label: 'Total liters', value: totalLiters + ' L', bg: '#e6eef7', color: '#2c4a6e' },
+    { label: 'Total entries', value: entries.length, bg: '#f1f4f6', color: '#3f4a58' },
+  ];
+  document.getElementById('summary2').innerHTML = summary2.map(c => `
+    <div style="background:${c.bg}; border-radius: 12px; padding: 14px 16px;">
+      <div style="font-size: 12px; color:${c.color}; opacity:0.85; font-weight:600; text-transform:uppercase; letter-spacing:0.03em;">${c.label}</div>
+      <div style="font-size: 20px; font-weight: 700; color:${c.color}; margin-top: 4px;">${c.value}</div>
+    </div>`).join('');
+
+  const monthMap = {};
+  entries.forEach(e => {
+    const m = e.date.slice(0,7);
+    if (!monthMap[m]) monthMap[m] = { liters: 0, amount: 0, paid: 0 };
+    monthMap[m].liters += e.liters;
+    monthMap[m].amount += e.spoiled ? 0 : e.liters * rate;
+    monthMap[m].paid += e.paid;
+  });
+  const months = Object.keys(monthMap).sort();
+  document.getElementById('monthlyBody').innerHTML = months.map(m => {
+    const d = monthMap[m];
+    return `<tr><td>${m}</td><td>${d.liters} L</td><td>Rs ${fmt(d.amount)}</td><td>Rs ${fmt(d.paid)}</td><td>Rs ${fmt(d.amount - d.paid)}</td></tr>`;
+  }).join('');
+  document.getElementById('monthlyEmpty').style.display = months.length === 0 ? 'block' : 'none';
+}
+
+initApp();
+</script>
+
+</body>
+</html>

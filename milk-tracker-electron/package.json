@@ -1,0 +1,37 @@
+{
+  "name": "milk-tracker",
+  "version": "1.0.0",
+  "description": "Milk Tracker desktop app",
+  "main": "main.js",
+  "author": "Milk Tracker",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.milktracker.app",
+    "productName": "Milk Tracker",
+    "files": [
+      "main.js",
+      "index.html",
+      "icon.ico"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Milk Tracker",
+      "uninstallDisplayName": "Milk Tracker"
+    }
+  }
+}
